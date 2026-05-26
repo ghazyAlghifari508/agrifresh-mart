@@ -1,95 +1,45 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Filter, Search, ChevronRight, Star } from "lucide-react";
+import { Filter, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import ProductCard from "@/components/ProductCard";
-
-const MOCK_PRODUCTS = [
-  {
-    id: 1,
-    name: "Tomat Cherry Segar Pilihan",
-    seller: "Koperasi Lembang Makmur",
-    price: 25000,
-    unit: "kg",
-    rating: 4.8,
-    sold: 120,
-    location: "Bandung",
-    image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=500&q=80",
-    tags: ["Organik", "Lokal"],
-    category: "Sayuran"
-  },
-  {
-    id: 2,
-    name: "Pupuk NPK Mutiara 16-16-16",
-    seller: "Tani Jaya Abadi",
-    price: 15000,
-    unit: "kg",
-    rating: 4.9,
-    sold: 500,
-    location: "Malang",
-    image: "https://images.unsplash.com/photo-1628352081506-83c43123ed6d?w=500&q=80",
-    tags: ["Saprodi"],
-    category: "Saprodi"
-  },
-  {
-    id: 3,
-    name: "Wortel Berastagi Super",
-    seller: "Kelompok Tani Karo",
-    price: 12000,
-    unit: "kg",
-    rating: 4.7,
-    sold: 340,
-    location: "Medan",
-    image: "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=500&q=80",
-    tags: ["Lokal"],
-    category: "Sayuran"
-  },
-  {
-    id: 4,
-    name: "Beras Merah Premium Organik",
-    seller: "Koperasi Subak Bali",
-    price: 28000,
-    unit: "kg",
-    rating: 5.0,
-    sold: 89,
-    location: "Denpasar",
-    image: "https://images.unsplash.com/photo-1586201375761-83865001e8ac?w=500&q=80",
-    tags: ["Organik"],
-    category: "Biji-bijian"
-  },
-  {
-    id: 5,
-    name: "Benih Cabai Rawit Unggul",
-    seller: "Distributor Benih Nusantara",
-    price: 45000,
-    unit: "pcs",
-    rating: 4.9,
-    sold: 820,
-    location: "Semarang",
-    image: "https://images.unsplash.com/photo-1592502693821-2e6c55cc9c23?w=500&q=80",
-    tags: ["Saprodi"],
-    category: "Saprodi"
-  }
-];
+import { useQuery } from "@tanstack/react-query";
+import api from "../api/axios";
 
 export default function Products() {
   const [search, setSearch] = useState("");
-
   const [filters, setFilters] = useState({
     saprodi: false,
-    sayuran: false
+    sayuran: false,
   });
 
-  const displayedProducts = MOCK_PRODUCTS.filter(p => {
-    if (!filters.saprodi && !filters.sayuran) return true; // If none checked, show all
-    if (filters.saprodi && filters.sayuran) return true; // If both checked, show all
-    if (filters.saprodi && p.category === "Saprodi") return true;
-    if (filters.sayuran && p.category !== "Saprodi") return true;
-    return false;
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['products'],
+    queryFn: async () => {
+      const res = await api.get('/products');
+      return res.data; // this returns the array of products
+    },
   });
+
+  let displayedProducts = data || [];
+
+  if (!isLoading && !error) {
+    displayedProducts = displayedProducts.filter(p => {
+      if (!filters.saprodi && !filters.sayuran) return true;
+      if (filters.saprodi && filters.sayuran) return true;
+      if (filters.saprodi && p.productType === "saprodi") return true;
+      if (filters.sayuran && p.productType !== "saprodi") return true;
+      return false;
+    });
+
+    if (search) {
+      displayedProducts = displayedProducts.filter(p => 
+        p.name.toLowerCase().includes(search.toLowerCase()) ||
+        p.description.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+  }
 
   return (
     <div className="bg-custom-canvas min-h-screen">
@@ -128,7 +78,7 @@ export default function Products() {
                     checked={filters.sayuran} 
                     onCheckedChange={(c) => setFilters(prev => ({...prev, sayuran: c}))}
                     className="rounded-sm border-gray-400 data-[state=checked]:bg-brand-green data-[state=checked]:border-brand-green" 
-                  /> Sayuran & Buah
+                  /> Hasil Panen
                 </label>
                 <label className="flex items-center gap-3 text-sm cursor-pointer">
                   <Checkbox 
@@ -172,7 +122,7 @@ export default function Products() {
         {/* Product Grid */}
         <div className="flex-1">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-medium">Hasil Pencarian ({displayedProducts.length})</h2>
+            <h2 className="text-xl font-medium">Hasil Pencarian {displayedProducts && `(${displayedProducts.length})`}</h2>
             <select className="border border-custom-hairline rounded-md text-sm px-3 py-2 bg-transparent">
               <option>Urutkan: Relevansi</option>
               <option>Harga: Rendah ke Tinggi</option>
@@ -181,17 +131,33 @@ export default function Products() {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            {displayedProducts.map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {isLoading ? (
+            <div className="flex justify-center items-center py-20">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-green"></div>
+            </div>
+          ) : error ? (
+            <div className="bg-red-50 text-red-500 p-4 rounded-md">
+              Gagal memuat produk. Silakan coba lagi.
+            </div>
+          ) : displayedProducts.length === 0 ? (
+            <div className="text-center py-20 text-muted-foreground">
+              Tidak ada produk yang cocok dengan pencarian.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+              {displayedProducts.map(product => (
+                <ProductCard key={product._id} product={product} />
+              ))}
+            </div>
+          )}
           
-          <div className="mt-10 flex justify-center">
-            <Button variant="outline" className="rounded-full border-custom-hairline-strong font-medium px-8">
-              Muat Lebih Banyak
-            </Button>
-          </div>
+          {displayedProducts.length > 0 && (
+            <div className="mt-10 flex justify-center">
+              <Button variant="outline" className="rounded-full border-custom-hairline-strong font-medium px-8">
+                Muat Lebih Banyak
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>

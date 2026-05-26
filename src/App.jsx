@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
-import Pricing from "./pages/Pricing";
 import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
@@ -30,33 +30,41 @@ function App() {
       <Routes>
         {/* Main Application Layout */}
         <Route path="/" element={<Layout />}>
+          {/* Public Routes */}
           <Route index element={<Home />} />
-          <Route path="harga" element={<Pricing />} />
-          <Route path="products" element={<Products />} />
-          <Route path="products/:id" element={<ProductDetail />} />
-          <Route path="cart" element={<Cart />} />
-          <Route path="checkout" element={<Checkout />} />
-          <Route path="edukasi" element={<Education />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
-          <Route path="profile" element={<BuyerProfile />} />
-          <Route path="chat" element={<Chat />} />
+
+          {/* Protected Routes (Any logged in user) */}
+          <Route element={<ProtectedRoute allowedRoles={['buyer', 'seller', 'admin']} />}>
+            <Route path="products" element={<Products />} />
+            <Route path="products/:id" element={<ProductDetail />} />
+            <Route path="cart" element={<Cart />} />
+            <Route path="checkout" element={<Checkout />} />
+            <Route path="edukasi" element={<Education />} />
+            <Route path="profile" element={<BuyerProfile />} />
+            <Route path="chat" element={<Chat />} />
+          </Route>
         </Route>
 
         {/* Seller Dashboard Layout */}
-        <Route path="/seller" element={<SellerLayout />}>
-          <Route path="dashboard" element={<SellerDashboard />} />
-          <Route path="products" element={<SellerProducts />} />
-          <Route path="orders" element={<SellerOrders />} />
-          <Route path="analytics" element={<SellerAnalytics />} />
-          <Route path="settings" element={<SellerSettings />} />
+        <Route element={<ProtectedRoute allowedRoles={['seller', 'admin']} />}>
+          <Route path="/seller" element={<SellerLayout />}>
+            <Route path="dashboard" element={<SellerDashboard />} />
+            <Route path="products" element={<SellerProducts />} />
+            <Route path="orders" element={<SellerOrders />} />
+            <Route path="analytics" element={<SellerAnalytics />} />
+            <Route path="settings" element={<SellerSettings />} />
+          </Route>
         </Route>
 
         {/* Admin Dashboard */}
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route path="dashboard" element={<AdminDashboard />} />
-          <Route path="verifikasi" element={<AdminVerifikasi />} />
-          <Route path="komplain" element={<AdminKomplain />} />
+        <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="verifikasi" element={<AdminVerifikasi />} />
+            <Route path="komplain" element={<AdminKomplain />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>
