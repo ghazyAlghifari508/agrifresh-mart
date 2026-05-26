@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Base Shadcn Colors mapping to MongoDB aesthetic */
+    --background: 0 0% 100%; /* White */
+    --foreground: 200 100% 8%; /* Ink (Deep Navy-Teal) */
+    
+    --card: 0 0% 100%;
+    --card-foreground: 200 100% 8%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 100% 8%;
+    
+    --primary: 145 100% 46%; /* Brand Green #00ED64 */
+    --primary-foreground: 200 100% 8%; /* On-primary (Deep Navy) */
+    
+    --secondary: 0 0% 100%; 
+    --secondary-foreground: 200 100% 8%;
+    
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    
+    --accent: 145 100% 95%; /* Pale Mint */
+    --accent-foreground: 145 100% 25%;
+    
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    
+    --border: 214.3 31.8% 91.4%; /* Hairline */
+    --input: 214.3 31.8% 91.4%;
+    --ring: 145 100% 46%;
+    
+    --radius: 0.75rem; /* 12px for cards */
+    
+    /* Custom MongoDB Design System Tokens */
+    --brand-green: 145 100% 46%; /* #00ED64 */
+    --brand-green-dark: 145 100% 36%;
+    --brand-green-soft: 145 100% 95%; /* Pale-mint */
+    --brand-teal-deep: 200 100% 8%; /* #001E2B */
+    --brand-teal: 200 100% 15%;
+    --brand-teal-mid: 200 100% 20%;
+    
+    --accent-purple: 270 100% 60%;
+    --accent-orange: 30 100% 60%;
+    
+    --canvas: 0 0% 100%;
+    --canvas-dark: 200 100% 8%;
+    --surface: 210 40% 96%;
+    --surface-soft: 210 40% 98%;
+    --surface-feature: 145 100% 95%;
+    
+    --hairline: 214 31% 91%;
+    --hairline-strong: 214 31% 80%;
+    --hairline-dark: 200 50% 20%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Euclid Circular A', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  
+  /* Fallback fonts if Euclid is not available locally */
+  @font-face {
+    font-family: 'Euclid Circular A';
+    src: local('Inter'), local('Roboto');
+  }
+}
